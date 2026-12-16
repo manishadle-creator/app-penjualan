@@ -1,0 +1,54 @@
+<?php
+
+if (!isset($_SESSION['id_user'])) {
+    exit('Silakan login terlebih dahulu.');
+}
+
+// Proteksi hak akses: hanya Admin yang boleh mengelola user.
+if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'Admin') {
+    echo '<div class="alert alert-danger shadow-sm mt-4">
+    <h5><i class="bi bi-shield-lock-fill me-2"></i>Akses Ditolak!</h5>
+    <p class="mb-0">Hanya Admin yang dapat mengelola data pengguna.</p>
+    </div>';
+    return;
+}
+
+// Tentukan aksi. Jika parameter aksi tidak dikirim, tampilkan daftar.
+$aksi = isset($_GET['aksi']) ? $_GET['aksi'] : 'view';
+switch ($aksi) {
+    // Tentukan aksi. Jika parameter aksi tidak dikirim, tampilkan daftar.
+$aksi = isset($_GET['aksi']) ? $_GET['aksi'] : 'view';
+switch ($aksi) {
+
+    case 'view':
+        $keyword = isset($_GET['cari']) ? trim($_GET['cari']) : '';
+
+        if ($keyword !== '') {
+            $param = '%' . $keyword . '%';
+            $stmt = $koneksi->prepare(
+                "SELECT id_user, nama, username, role
+                 FROM user
+                 WHERE nama LIKE ? OR username LIKE ?
+                 ORDER BY id_user DESC"
+            );
+            $stmt->bind_param("ss", $param, $param);
+            $stmt->execute();
+            $result = $stmt->get_result();
+        } else {
+            $result = $koneksi->query(
+                "SELECT id_user, nama, username, role
+                 FROM user
+                 ORDER BY id_user DESC"
+            );
+        }
+?>
+
+<form action="index.php" method="GET" class="mb-4">
+    <input type="hidden" name="page" value="user">
+    <div class="input-group shadow-sm">
+        <input type="text" name="cari" class="form-control" placeholder="Cari nama atau username.." value="<?= htmlspecialchars($keyword); ?>">
+        <button class="btn btn-primary" type="submit">
+            <i class="bi bi-search"></i> Cari
+        </button>
+    </div>
+</form>

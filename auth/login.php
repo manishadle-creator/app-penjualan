@@ -1,3 +1,4 @@
+//Fitur dikerjakan najmi//
 <?php
 session_start();
 require_once 'C:/laragon/www/aplikasi_penjualan/config/koneksi.php';
